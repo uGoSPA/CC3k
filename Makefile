@@ -1,13 +1,24 @@
-CXX = g++
-CXXFLAGS = -std=c++14 -g -Wall -MMD -Werror=vla
-OBJECTS = game.o potion.o orc.o treasure.o barriersuite.o human.o elves.o item.o player.o dwarf.o cell.o grid.o enemy.o chamber.o vampire.o werewolf.o goblin.o merchant.o dragon.o phoenix.o troll.o main.o
-DEPENDS = ${OBJECTS:.o=.d}
-EXEC = cc3k
+CXX = clang++
+CPPFLAGS += -Isrc/actors -Isrc/items -Isrc/world
+CXXFLAGS = -std=c++14 -g -Wall -Werror=vla
+SOURCES := $(wildcard src/*.cc src/actors/*.cc src/items/*.cc src/world/*.cc)
+OBJECTS := $(patsubst src/%.cc,build/%.o,$(SOURCES))
+DEPENDS := $(OBJECTS:.o=.d)
 
-${EXEC} : ${OBJECTS}
-	${CXX} ${CXXFLAGS} ${OBJECTS} -o ${EXEC}
+.PHONY: all clean format
+all: cc3k
 
-clean :
-	rm ${DEPENDS} ${OBJECTS} ${EXEC}
+cc3k: $(OBJECTS)
+	$(CXX) $(CXXFLAGS) $(LDFLAGS) -o $@ $^ $(LDLIBS)
 
--include ${DEPENDS} # reads the .d files and reruns dependencies
+build/%.o: src/%.cc
+	mkdir -p $(@D)
+	$(CXX) $(CPPFLAGS) $(CXXFLAGS) -MMD -MP -c $< -o $@
+
+clean:
+	$(RM) $(OBJECTS) $(DEPENDS) cc3k
+
+format:
+	clang-format -i $(SOURCES) $(wildcard src/*.h src/*/*.h)
+
+-include $(DEPENDS)

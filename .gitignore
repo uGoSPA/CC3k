@@ -1,3 +1,5 @@
 *.d
 *.o
-cc3k
+/cc3k
+/cc3k.exe
+/build/
