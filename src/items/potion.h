@@ -12,7 +12,7 @@ class Potion : public Item {
 public:
     Potion(string real_name, float);
     float getVaule() override;
-    virtual string useItem(Player &player) = 0;
+    string useItem(Player &player) override = 0;
 };
 
 class RH : public Potion {

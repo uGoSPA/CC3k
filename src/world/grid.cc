@@ -162,7 +162,7 @@ void Grid::loadGame(ifstream &archive, char race, shared_ptr<Player> player) {
                     if (ni == 25 && nj == 79) {
                         continue;
                     }
-                    theGrid[i][j]->attach(theGrid[ni][nj]);
+                    theGrid[i][j]->attach(theGrid[ni][nj].get());
                 }
             }
         }
@@ -209,7 +209,7 @@ void Grid::setFloor() {
                     if (ni == 25 && nj == 79) {
                         continue;
                     }
-                    theGrid[i][j]->attach(theGrid[ni][nj]);
+                    theGrid[i][j]->attach(theGrid[ni][nj].get());
                 }
             }
         }
@@ -336,7 +336,7 @@ void Grid::setTreasures() {
     } else if (a <= 5) {
         whatTreasure = 2;
         numTreasure++;
-    } else if (a <= 6) {
+    } else {
         whatTreasure = 6;
         numTreasure++;
     }
@@ -450,7 +450,7 @@ shared_ptr<Cell> Grid::getPlayer() {
     return thePlayer;
 }
 
-void Grid::playerAction(string input) {
+void Grid::playerAction(const string &input) {
     string direction = input;
     if (input[0] == 'u' || input[0] == 'a') {
         direction = input.substr(1);
@@ -578,8 +578,8 @@ bool Grid::update() {
 }
 
 void Grid::setChamber() {
-    for (auto r : theGrid) {
-        for (auto ce : r) {
+    for (const auto &r : theGrid) {
+        for (const auto &ce : r) {
             if (ce->getDisplay() == '.') {
                 Pos p{ce->getR(), ce->getC()};
                 c.attachChamber(p);
@@ -636,6 +636,6 @@ void Grid::printMap() {
     action = "";
 }
 
-vector<vector<shared_ptr<Cell>>> Grid::getGrid() {
+const vector<vector<shared_ptr<Cell>>> &Grid::getGrid() const {
     return theGrid;
 }

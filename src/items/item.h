@@ -12,6 +12,7 @@ class Item {
 
 public:
     Item(char Name = ' ', string real_name = "");
+    virtual ~Item() = default;
     char getName();
     string getReal_name();
     virtual void changeState() {}

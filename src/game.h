@@ -8,7 +8,7 @@
 using namespace std;
 
 class Game {
-    bool checkInput(string);
+    bool checkInput(const string &);
 
 public:
     void playGame();

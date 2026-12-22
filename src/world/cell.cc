@@ -81,14 +81,14 @@ shared_ptr<Player> &Cell::getPlayer() {
     return player;
 }
 
-vector<shared_ptr<Cell>> Cell::getNeighbours() {
+const vector<Cell *> &Cell::getNeighbours() const {
     return neighbours;
 }
 char Cell::getDisplay() {
     return display;
 }
 
-void Cell::attach(shared_ptr<Cell> n) {
+void Cell::attach(Cell *n) {
     neighbours.emplace_back(n);
 }
 
@@ -155,7 +155,7 @@ bool Cell::move(int ar, int ac, string &action) {
         update();
         action = "PC moves ";
         action += direction;
-        for (auto cc : nextPosition->getNeighbours()) {
+        for (auto *cc : nextPosition->getNeighbours()) {
             if (cc->getDisplay() == 'B') {
                 action += " and sees Barrier Suit";
                 break;

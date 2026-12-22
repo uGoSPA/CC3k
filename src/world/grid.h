@@ -47,13 +47,13 @@ public:
     void setBarrierSuite();
     void setChamber();
     void enemyAction();
-    void playerAction(string);
+    void playerAction(const string &);
     void printMap();
     void clearFloor();
     shared_ptr<Cell> getPlayer();
     shared_ptr<Cell> getStair();
     shared_ptr<Cell> getCell(Pos);
-    vector<vector<shared_ptr<Cell>>> getGrid();
+    const vector<vector<shared_ptr<Cell>>> &getGrid() const;
 };
 
 #endif

@@ -13,6 +13,8 @@ class Player;
 using namespace std;
 
 class Enemy {
+    string takeDamage(int attack);
+
 protected:
     int HP;
     int Atk;
@@ -23,6 +25,7 @@ protected:
     char type;
 
 public:
+    virtual ~Enemy() = default;
     string beAttacked(Human *);
     string beAttacked(Dwarf *);
     string beAttacked(Elves *);

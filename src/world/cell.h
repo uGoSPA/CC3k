@@ -7,7 +7,7 @@
 #include <vector>
 #include <string>
 #include <memory>
-class Pos;
+struct Pos;
 
 using namespace std;
 class Grid;
@@ -23,7 +23,7 @@ class Cell {
     char display;
     char origDisplay;
     bool isStair = false;
-    vector<shared_ptr<Cell>> neighbours;
+    vector<Cell *> neighbours;
 
 public:
     Cell(int r, int c, Grid *g, char cc);
@@ -38,8 +38,8 @@ public:
     char getDisplay();
     int getR();
     int getC();
-    vector<shared_ptr<Cell>> getNeighbours();
-    void attach(shared_ptr<Cell> n);
+    const vector<Cell *> &getNeighbours() const;
+    void attach(Cell *n);
     void update();
     void displayStair();
     void clearCell();

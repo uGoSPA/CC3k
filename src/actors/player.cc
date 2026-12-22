@@ -97,9 +97,9 @@ string Player::use(shared_ptr<Item> &i) {
     return i->useItem(*this);
 }
 
-string Player::beAttacked(Vampire *x) {
+string Player::takeDamage(int attack, char attackerType, bool trailingSpace) {
     int damage;
-    float A = x->getAtk();
+    float A = attack;
     float Defence = 100.0 / (100.0 + Def);
     if (barrierSuite) {
         damage = ceil(ceil(Defence * A) / 2);
@@ -107,120 +107,40 @@ string Player::beAttacked(Vampire *x) {
         damage = ceil(Defence * A);
     }
     HP -= damage;
-    string a = "";
-    a += x->get_type();
+    string a;
+    a += attackerType;
     a += " deals ";
     a += to_string(damage);
-    a += " damage to PC. ";
+    a += trailingSpace ? " damage to PC. " : " damage to PC.";
     return a;
+}
+
+string Player::beAttacked(Vampire *x) {
+    return takeDamage(x->getAtk(), x->get_type(), true);
 }
 
 string Player::beAttacked(Werewolf *x) {
-    int damage;
-    float A = x->getAtk();
-    float Defence = 100.0 / (100.0 + Def);
-    if (barrierSuite) {
-        damage = ceil(ceil(Defence * A) / 2);
-    } else {
-        damage = ceil(Defence * A);
-    }
-    HP -= damage;
-    string a;
-    a += x->get_type();
-    a += " deals ";
-    a += to_string(damage);
-    a += " damage to PC.";
-    return a;
+    return takeDamage(x->getAtk(), x->get_type(), false);
 }
 
 string Player::beAttacked(Troll *x) {
-    int damage;
-    float A = x->getAtk();
-    float Defence = 100.0 / (100.0 + Def);
-    if (barrierSuite) {
-        damage = ceil(ceil(Defence * A) / 2);
-    } else {
-        damage = ceil(Defence * A);
-    }
-    HP -= damage;
-    string a;
-    a += x->get_type();
-    a += " deals ";
-    a += to_string(damage);
-    a += " damage to PC.";
-    return a;
+    return takeDamage(x->getAtk(), x->get_type(), false);
 }
 
 string Player::beAttacked(Goblin *x) {
-    int damage;
-    float A = x->getAtk();
-    float Defence = 100.0 / (100.0 + Def);
-    if (barrierSuite) {
-        damage = ceil(ceil(Defence * A) / 2);
-    } else {
-        damage = ceil(Defence * A);
-    }
-    HP -= damage;
-    string a;
-    a += x->get_type();
-    a += " deals ";
-    a += to_string(damage);
-    a += " damage to PC.";
-    return a;
+    return takeDamage(x->getAtk(), x->get_type(), false);
 }
 
 string Player::beAttacked(Merchant *x) {
-    int damage;
-    float A = x->getAtk();
-    float Defence = 100.0 / (100.0 + Def);
-    if (barrierSuite) {
-        damage = ceil(ceil(Defence * A) / 2);
-    } else {
-        damage = ceil(Defence * A);
-    }
-    HP -= damage;
-    string a;
-    a += x->get_type();
-    a += " deals ";
-    a += to_string(damage);
-    a += " damage to PC.";
-    return a;
+    return takeDamage(x->getAtk(), x->get_type(), false);
 }
 
 string Player::beAttacked(Dragon *x) {
-    int damage;
-    float A = x->getAtk();
-    float Defence = 100.0 / (100.0 + Def);
-    if (barrierSuite) {
-        damage = ceil(ceil(Defence * A) / 2);
-    } else {
-        damage = ceil(Defence * A);
-    }
-    HP -= damage;
-    string a;
-    a += x->get_type();
-    a += " deals ";
-    a += to_string(damage);
-    a += " damage to PC.";
-    return a;
+    return takeDamage(x->getAtk(), x->get_type(), false);
 }
 
 string Player::beAttacked(Phoenix *x) {
-    int damage;
-    float A = x->getAtk();
-    float Defence = 100.0 / (100.0 + Def);
-    if (barrierSuite) {
-        damage = ceil(ceil(Defence * A) / 2);
-    } else {
-        damage = ceil(Defence * A);
-    }
-    HP -= damage;
-    string a;
-    a += x->get_type();
-    a += " deals ";
-    a += to_string(damage);
-    a += " damage to PC.";
-    return a;
+    return takeDamage(x->getAtk(), x->get_type(), false);
 }
 
 void Player::setAtk(int atk) {

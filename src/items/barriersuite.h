@@ -1,4 +1,4 @@
-#ifndef __BARRIERSUITE_H_
+#ifndef __BARRIERSUITE_H__
 #define __BARRIERSUITE_H__
 #include <string>
 #include "item.h"

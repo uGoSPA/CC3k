@@ -62,7 +62,7 @@ correctly across floors. Use `./cc3k` without arguments for a full run.
 | [`assets/`](assets/) | Default floor layout required at runtime |
 | [`examples/`](examples/) | Sample map and paired save files |
 | [`docs/`](docs/) | Original [design write-up](docs/design.pdf), [UML diagram](docs/uml-final.pdf), and [assignment notes](docs/bonus.txt) |
-| [`archive/`](archive/) | [`cc3k.zip`](archive/cc3k.zip) source snapshot of v2.0.0, an older map snapshot, and a standalone course example; not part of the build |
+| [`archive/`](archive/) | [`cc3k.zip`](archive/cc3k.zip) source snapshot of v2.1.0, an older map snapshot, and a standalone course example; not part of the build |
 
 ## License
 

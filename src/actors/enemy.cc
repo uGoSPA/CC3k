@@ -9,9 +9,9 @@
 
 using namespace std;
 
-string Enemy::beAttacked(Human *player) {
+string Enemy::takeDamage(int attack) {
     string info = "PC deals ";
-    float A = player->getAtk();
+    float A = attack;
     float Defence = 100.0 / (100.0 + Def);
     int damage = ceil(Defence * A);
     HP -= damage;
@@ -27,66 +27,22 @@ string Enemy::beAttacked(Human *player) {
         info += ". ";
     }
     return info;
+}
+
+string Enemy::beAttacked(Human *player) {
+    return takeDamage(player->getAtk());
 }
 
 string Enemy::beAttacked(Dwarf *player) {
-    string info = "PC deals ";
-    float A = player->getAtk();
-    float Defence = 100.0 / (100.0 + Def);
-    int damage = ceil(Defence * A);
-    HP -= damage;
-    info += to_string(damage);
-    info += " damge to ";
-    info += type;
-    info += " (";
-    info += to_string(HP);
-    info += " HP).";
-    if (HP <= 0) {
-        info = "PC has slained a ";
-        info += type;
-        info += ". ";
-    }
-    return info;
+    return takeDamage(player->getAtk());
 }
 
 string Enemy::beAttacked(Elves *player) {
-    string info = "PC deals ";
-    float A = player->getAtk();
-    float Defence = 100.0 / (100.0 + Def);
-    int damage = ceil(Defence * A);
-    HP -= damage;
-    info += to_string(damage);
-    info += " damge to ";
-    info += type;
-    info += " (";
-    info += to_string(HP);
-    info += " HP).";
-    if (HP <= 0) {
-        info = "PC has slained a ";
-        info += type;
-        info += ". ";
-    }
-    return info;
+    return takeDamage(player->getAtk());
 }
 
 string Enemy::beAttacked(Orc *player) {
-    string info = "PC deals ";
-    float A = player->getAtk();
-    float Defence = 100.0 / (100.0 + Def);
-    int damage = ceil(Defence * A);
-    HP -= damage;
-    info += to_string(damage);
-    info += " damge to ";
-    info += type;
-    info += " (";
-    info += to_string(HP);
-    info += " HP).";
-    if (HP <= 0) {
-        info = "PC has slained a ";
-        info += type;
-        info += ". ";
-    }
-    return info;
+    return takeDamage(player->getAtk());
 }
 
 float Enemy::dropGold() {

@@ -25,6 +25,8 @@ class Cell;
 using namespace std;
 
 class Player {
+    string takeDamage(int attack, char attackerType, bool trailingSpace);
+
 protected:
     int HP;
     int MaxHP;
@@ -35,6 +37,7 @@ protected:
     vector<string> tempBuffs;
 
 public:
+    virtual ~Player() = default;
     int getHP();
     int getMaxHP();
     int getAtk();

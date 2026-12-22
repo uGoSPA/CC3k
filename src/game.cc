@@ -27,7 +27,7 @@ string saveDataPath(const string &mapPath) {
 
 int Grid::level = 1;
 
-bool Game::checkInput(string in) {
+bool Game::checkInput(const string &in) {
     string input = in;
     if (in[0] == 't') return true;
     if (in[0] == 'a' || in[0] == 'u') {
@@ -412,10 +412,12 @@ void Game::saveGame(Grid &g, string filename) {
     if (!playerData) {
         throw runtime_error("Could not open save data for writing: " + dataPath);
     }
+    const auto &grid = g.getGrid();
     for (int i = 0; i < 25; i++) {
         for (int j = 0; j < 79; j++) {
-            if (g.getGrid()[i][j]->getDisplay() == 'P' || g.getGrid()[i][j]->getDisplay() == 'G') {
-                int v = (int)g.getGrid()[i][j]->getItem()->getVaule();
+            const auto &cell = grid[i][j];
+            if (cell->getDisplay() == 'P' || cell->getDisplay() == 'G') {
+                int v = (int)cell->getItem()->getVaule();
                 switch (v) {
                 case 10: archive << 0; break;
                 case 11: archive << 1; break;
@@ -428,23 +430,23 @@ void Game::saveGame(Grid &g, string filename) {
                 case 4: archive << 8; break;
                 case 6: archive << 9; break;
                 }
-            } else if (g.getGrid()[i][j]->checkStair()) {
+            } else if (cell->checkStair()) {
                 archive << "\\";
-            } else if (g.getGrid()[i][j]->getDisplay() == '@') {
+            } else if (cell->getDisplay() == '@') {
                 playerData << g.level << endl;
-                playerData << g.getGrid()[i][j]->getPlayer()->getRace() << endl;
-                playerData << g.getGrid()[i][j]->getPlayer()->getGold() << endl;
-                playerData << g.getGrid()[i][j]->getPlayer()->getHP() << endl;
-                playerData << g.getGrid()[i][j]->getPlayer()->getAtk() << endl;
-                playerData << g.getGrid()[i][j]->getPlayer()->getDef() << endl;
-                if (g.getGrid()[i][j]->getPlayer()->barrierSuite) {
+                playerData << cell->getPlayer()->getRace() << endl;
+                playerData << cell->getPlayer()->getGold() << endl;
+                playerData << cell->getPlayer()->getHP() << endl;
+                playerData << cell->getPlayer()->getAtk() << endl;
+                playerData << cell->getPlayer()->getDef() << endl;
+                if (cell->getPlayer()->barrierSuite) {
                     playerData << 1 << endl;
                 } else {
                     playerData << 0 << endl;
                 }
-                archive << g.getGrid()[i][j]->getDisplay();
+                archive << cell->getDisplay();
             } else {
-                archive << g.getGrid()[i][j]->getDisplay();
+                archive << cell->getDisplay();
             }
         }
 
