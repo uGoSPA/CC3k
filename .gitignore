@@ -4,5 +4,6 @@
 /cc3k.exe
 /build/
 /.vscode/
+/.venv/
 /.cache/
 compile_commands.json
