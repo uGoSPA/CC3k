@@ -3,3 +3,6 @@
 /cc3k
 /cc3k.exe
 /build/
+/.vscode/
+/.cache/
+compile_commands.json

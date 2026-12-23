@@ -1,28 +1,36 @@
-#ifndef _CHAMBER_H_
-#define _CHAMBER_H_
+#ifndef CC3K_WORLD_CHAMBER_H_
+#define CC3K_WORLD_CHAMBER_H_
 
+#include <array>
+#include <cstddef>
 #include <vector>
+#include "core/types.h"
+#include "world/cell.h"
 
-using namespace std;
+namespace cc3k {
 
-struct Pos {
-    int x;
-    int y;
-    Pos(int x, int y);
-};
+class Rng;
 
-class Chamber {
-    int totalCells = 638;
-    vector<Pos> chamberCell;
-    vector<Pos> chamber1;
-    vector<Pos> chamber2;
-    vector<Pos> chamber3;
-    vector<Pos> chamber4;
-    vector<Pos> chamber5;
+class ChamberMap {
+    std::vector<std::vector<Pos>> chambers_;
+    std::array<int, kFloorSize> cellChamber_;
 
 public:
-    Pos randomCell();
-    void attachChamber(Pos);
+    ChamberMap();
+
+    void clear();
+    void build(const std::array<Cell, kFloorSize> &cells);
+
+    bool empty() const { return chambers_.empty(); }
+    std::size_t chamberCount() const { return chambers_.size(); }
+    int chamberOf(Pos pos) const;
+
+    const std::vector<std::vector<Pos>> &chambers() const { return chambers_; }
+
+    Pos randomCellInChamber(std::size_t chamberIndex, Rng &rng) const;
+    Pos randomCell(Rng &rng, std::size_t *outChamber = nullptr) const;
 };
+
+} // namespace cc3k
 
 #endif

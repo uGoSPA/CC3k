@@ -1,34 +1,30 @@
-#include <fstream>
+#include <exception>
 #include <iostream>
-#include <stdexcept>
-#include "game.h"
+#include "core/cli.h"
+#include "game/game.h"
 
 int main(int argc, char *argv[]) {
-    if (argc > 3) {
-        std::cerr << "Usage: " << argv[0] << " [map [read]]\n";
+    const auto parsed = cc3k::parseCliArgs(argc, argv);
+    if (!parsed.ok) {
+        std::cerr << parsed.error << '\n' << cc3k::cliUsage(argv[0]);
         return 1;
+    }
+    if (parsed.options.showHelp) {
+        std::cout << cc3k::cliUsage(argv[0]);
+        return 0;
     }
 
     try {
-        Game game;
-        if (argc == 1) {
-            game.playGame();
-        } else {
-            std::ifstream map{argv[1]};
-            if (!map) {
-                std::cerr << "Could not open map: " << argv[1] << '\n';
-                return 1;
-            }
+        cc3k::GameConfig config;
+        config.interactive = parsed.options.interactive;
+        config.hasSeed = parsed.options.hasSeed;
+        config.seed = parsed.options.seed;
+        config.mapPath = parsed.options.mapPath;
+        config.loadSave = parsed.options.loadSave;
 
-            if (argc == 2) {
-                std::cout << "Loading map: " << argv[1] << '\n';
-                game.playGame(map);
-            } else {
-                std::cout << "Loading save: " << argv[1] << '\n';
-                game.playGame(map, argv[1]);
-            }
-        }
-    } catch (const std::runtime_error &error) {
+        cc3k::Game game(config, std::cin, std::cout);
+        game.run();
+    } catch (const std::exception &error) {
         std::cerr << error.what() << '\n';
         return 1;
     }

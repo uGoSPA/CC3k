@@ -1,90 +1,70 @@
-#include "enemy.h"
+#include "actors/enemy.h"
+
+#include <algorithm>
 #include <cmath>
-#include <iostream>
-#include "player.h"
-#include "human.h"
-#include "dwarf.h"
-#include "elves.h"
-#include "orc.h"
+#include "actors/player.h"
 
-using namespace std;
+namespace cc3k {
 
-string Enemy::takeDamage(int attack) {
-    string info = "PC deals ";
-    float A = attack;
-    float Defence = 100.0 / (100.0 + Def);
-    int damage = ceil(Defence * A);
-    HP -= damage;
-    info += to_string(damage);
-    info += " damge to ";
-    info += type;
-    info += " (";
-    info += to_string(HP);
-    info += " HP).";
-    if (HP <= 0) {
-        info = "PC has slained a ";
-        info += type;
-        info += ". ";
+Enemy::Enemy(int hp, int atk, int def, float goldDrop, bool active, char symbol)
+    : hp_(hp), atk_(atk), def_(def), goldDrop_(goldDrop), active_(active), symbol_(symbol) {}
+
+std::string Enemy::attack(Player &player) {
+    return player.takeDamage(atk_, symbol_);
+}
+
+std::string Enemy::takeDamage(int attackerAtk) {
+    const double scale = 100.0 / (100.0 + static_cast<double>(def_));
+    const int damage = static_cast<int>(std::ceil(scale * static_cast<double>(attackerAtk)));
+    hp_ = std::max(0, hp_ - damage);
+
+    if (hp_ <= 0) {
+        std::string msg = "PC has slain a ";
+        msg += symbol_;
+        msg += ". ";
+        return msg;
     }
-    return info;
+
+    std::string msg = "PC deals ";
+    msg += std::to_string(damage);
+    msg += " damage to ";
+    msg += symbol_;
+    msg += " (";
+    msg += std::to_string(hp_);
+    msg += " HP). ";
+    return msg;
 }
 
-string Enemy::beAttacked(Human *player) {
-    return takeDamage(player->getAtk());
+Werewolf::Werewolf() : Enemy(120, 30, 5, 1.0f, true, 'W') {}
+
+Vampire::Vampire() : Enemy(50, 25, 25, 1.0f, true, 'V') {}
+
+Goblin::Goblin() : Enemy(70, 5, 10, 1.0f, true, 'N') {}
+
+Troll::Troll() : Enemy(120, 25, 15, 1.0f, true, 'T') {}
+
+Phoenix::Phoenix() : Enemy(50, 35, 20, 1.0f, true, 'X') {}
+
+Merchant::Merchant() : Enemy(30, 70, 5, 0.0f, false, 'M') {}
+
+Dragon::Dragon() : Enemy(150, 20, 20, 0.0f, false, 'D') {}
+
+void Dragon::setHoardPos(Pos pos) {
+    hasHoard_ = true;
+    hoardPos_ = pos;
 }
 
-string Enemy::beAttacked(Dwarf *player) {
-    return takeDamage(player->getAtk());
+std::unique_ptr<Enemy> createEnemy(char symbol) {
+    switch (symbol) {
+    case 'W': return std::unique_ptr<Enemy>(new Werewolf());
+    case 'V': return std::unique_ptr<Enemy>(new Vampire());
+    case 'N': return std::unique_ptr<Enemy>(new Goblin());
+    case 'T': return std::unique_ptr<Enemy>(new Troll());
+    case 'X': return std::unique_ptr<Enemy>(new Phoenix());
+    case 'M': return std::unique_ptr<Enemy>(new Merchant());
+    case 'D': return std::unique_ptr<Enemy>(new Dragon());
+    default: return nullptr;
+    }
 }
 
-string Enemy::beAttacked(Elves *player) {
-    return takeDamage(player->getAtk());
-}
-
-string Enemy::beAttacked(Orc *player) {
-    return takeDamage(player->getAtk());
-}
-
-float Enemy::dropGold() {
-    return Gold;
-}
-
-int Enemy::getHP() {
-    return HP;
-}
-
-int Enemy::getAtk() {
-    return Atk;
-}
-
-int Enemy::getDef() {
-    return Def;
-}
-
-char Enemy::get_type() {
-    return type;
-}
-
-bool Enemy::isDead() {
-    return HP <= 0;
-}
-
-bool Enemy::isActive() {
-    return active;
-}
-
-void Enemy::setActice() {
-    active = true;
-}
-
-void Enemy::clearActice() {
-    active = false;
-}
-
-void Enemy::setCompass() {
-    compass = true;
-}
-
-bool Enemy::hasCompass() {
-    return compass;
-}
+} // namespace cc3k

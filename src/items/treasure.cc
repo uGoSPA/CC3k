@@ -1,43 +1,50 @@
-#include <iostream>
-#include <string>
-#include "treasure.h"
-#include <sstream>
+#include "items/treasure.h"
 
-using namespace std;
+#include "actors/player.h"
 
-string Treasure::real_name(float v) {
-    if (v == 1) {
-        return "a normal pile of gold";
-    } else if (v == 2) {
-        return "a small hoard of gold";
-    } else if (v == 4) {
-        return "a merchant hoard of gold";
-    } else {
-        return "a dragon hoard of gold";
+namespace cc3k {
+
+namespace {
+
+std::string treasureName(float value) {
+    if (value == 1.0f) return "a normal pile of gold";
+    if (value == 2.0f) return "a small hoard of gold";
+    if (value == 4.0f) return "a merchant hoard of gold";
+    return "a dragon hoard of gold";
+}
+
+} // namespace
+
+Treasure::Treasure(float goldValue, bool locked)
+    : Item('G', treasureName(goldValue), ItemKind::Treasure), goldValue_(goldValue),
+      locked_(locked) {}
+
+char Treasure::saveCode() const {
+    const int amount = static_cast<int>(goldValue_);
+    switch (amount) {
+    case 1: return '6';
+    case 2: return '7';
+    case 4: return '8';
+    default: return '9';
     }
 }
 
-Treasure::Treasure(float Gvalue, bool is_dead)
-    : Item('G', real_name(Gvalue)), Gvalue{Gvalue}, is_dead{is_dead} {}
-
-void Treasure::setIs_dead(bool status) {
-    is_dead = status;
-}
-
-string Treasure::useItem(Player &player) {
-    if (is_dead) {
-        player.addGold(Gvalue);
-        string outp = "PC gets ";
-        int x = Gvalue;
-        outp += to_string(x);
-        outp.append(" Gold. ");
-        return outp;
-    } else {
+std::string Treasure::useItem(Player &player) {
+    if (locked_) {
         return "The dragon is still alive. ";
     }
-    return " ";
+    player.addGold(goldValue_);
+    return "PC gets " + std::to_string(static_cast<int>(goldValue_)) + " Gold. ";
 }
 
-float Treasure::getVaule() {
-    return Gvalue;
+std::unique_ptr<Item> createTreasureFromCode(char code) {
+    switch (code) {
+    case '6': return std::unique_ptr<Item>(new Treasure(1.0f, false));
+    case '7': return std::unique_ptr<Item>(new Treasure(2.0f, false));
+    case '8': return std::unique_ptr<Item>(new Treasure(4.0f, false));
+    case '9': return std::unique_ptr<Item>(new Treasure(6.0f, true));
+    default: return nullptr;
+    }
 }
+
+} // namespace cc3k

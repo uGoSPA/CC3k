@@ -1,59 +1,29 @@
-#ifndef __POTION_H__
-#define __POTION_H__
-#include "item.h"
-#include "player.h"
-#include <string>
+#ifndef CC3K_ITEMS_POTION_H_
+#define CC3K_ITEMS_POTION_H_
 
-using namespace std;
+#include <memory>
+#include <string>
+#include "items/item.h"
+
+namespace cc3k {
+
+enum class PotionType { RH, BA, BD, PH, WA, WD };
 
 class Potion : public Item {
-    float value = 0;
+    PotionType type_;
 
 public:
-    Potion(string real_name, float);
-    float getVaule() override;
-    string useItem(Player &player) override = 0;
+    explicit Potion(PotionType type);
+
+    PotionType potionType() const { return type_; }
+    char saveCode() const override;
+    float value() const override;
+    std::string useItem(Player &player) override;
 };
 
-class RH : public Potion {
-public:
-    RH();
+std::unique_ptr<Item> createPotion(PotionType type);
+std::unique_ptr<Item> createPotionFromCode(char code);
 
-    string useItem(Player &player) override;
-};
-
-class BA : public Potion {
-public:
-    BA();
-    string useItem(Player &player) override;
-};
-
-class BD : public Potion {
-
-public:
-    BD();
-    string useItem(Player &player) override;
-};
-
-class PH : public Potion {
-
-public:
-    PH();
-    string useItem(Player &player) override;
-};
-
-class WA : public Potion {
-
-public:
-    WA();
-    string useItem(Player &player) override;
-};
-
-class WD : public Potion {
-
-public:
-    WD();
-    string useItem(Player &player) override;
-};
+} // namespace cc3k
 
 #endif

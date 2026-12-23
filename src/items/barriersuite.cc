@@ -1,24 +1,18 @@
-#include <iostream>
-#include <string>
-#include "barriersuite.h"
+#include "items/barriersuite.h"
 
-using namespace std;
+#include "actors/player.h"
 
-BarrierSuite::BarrierSuite(bool is_dead) : Item('B', "B"), is_dead{is_dead} {}
+namespace cc3k {
 
-void BarrierSuite::setIs_dead(bool status) {
-    is_dead = status;
-}
+BarrierSuite::BarrierSuite(bool locked)
+    : Item('B', "Barrier Suit", ItemKind::BarrierSuite), locked_(locked) {}
 
-string BarrierSuite::useItem(Player &player) {
-    if (is_dead) {
-        player.barrierSuite = true;
-        return "The player picked up the barrier suite. ";
-    } else {
-        return "The dragon still alive. ";
+std::string BarrierSuite::useItem(Player &player) {
+    if (locked_) {
+        return "The dragon is still alive. ";
     }
+    player.setBarrierSuite(true);
+    return "PC picks up the Barrier Suit. ";
 }
 
-float BarrierSuite::getVaule() {
-    return 100;
-}
+} // namespace cc3k

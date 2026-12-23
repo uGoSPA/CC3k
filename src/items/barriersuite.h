@@ -1,17 +1,24 @@
-#ifndef __BARRIERSUITE_H__
-#define __BARRIERSUITE_H__
+#ifndef CC3K_ITEMS_BARRIERSUITE_H_
+#define CC3K_ITEMS_BARRIERSUITE_H_
+
 #include <string>
-#include "item.h"
-#include "player.h"
+#include "items/item.h"
+
+namespace cc3k {
 
 class BarrierSuite : public Item {
-    bool is_dead;
+    bool locked_;
 
 public:
-    BarrierSuite(bool is_dead = false);
-    void setIs_dead(bool status);
-    string useItem(Player &player) override;
-    float getVaule() override;
+    explicit BarrierSuite(bool locked = true);
+
+    bool isLocked() const override { return locked_; }
+    void unlock() override { locked_ = false; }
+    char saveCode() const override { return 'B'; }
+    float value() const override { return 100.0f; }
+    std::string useItem(Player &player) override;
 };
+
+} // namespace cc3k
 
 #endif

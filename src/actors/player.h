@@ -1,71 +1,90 @@
-#ifndef _PLAYER_H_
-#define _PLAYER_H_
+#ifndef CC3K_ACTORS_PLAYER_H_
+#define CC3K_ACTORS_PLAYER_H_
 
-#include <string>
-#include <vector>
 #include <memory>
-// #include "enemy.h"
-// #include "vampire.h"
-// #include "werewolf.h"
-// #include "troll.h"
-// #include "goblin.h"
-// #include "merchant.h"
-// #include "phoenix.h"
-// #include "item.h"
-class Item;
-class Dragon;
-class Vampire;
-class Goblin;
-class Troll;
-class Phoenix;
-class Merchant;
-class Werewolf;
+#include <string>
+
+namespace cc3k {
+
 class Enemy;
-class Cell;
-using namespace std;
+class Item;
 
 class Player {
-    string takeDamage(int attack, char attackerType, bool trailingSpace);
+    int hp_;
+    int maxHp_;
+    int baseAtk_;
+    int baseDef_;
+    int atkBuff_ = 0;
+    int defBuff_ = 0;
+    float gold_ = 0.0f;
+    std::string race_;
+    bool compass_ = false;
+    bool barrierSuite_ = false;
 
 protected:
-    int HP;
-    int MaxHP;
-    int Atk;
-    int Def;
-    string race;
-    float gold = 0;
-    vector<string> tempBuffs;
+    Player(int hp, int atk, int def, std::string race);
 
 public:
     virtual ~Player() = default;
-    int getHP();
-    int getMaxHP();
-    int getAtk();
-    int getDef();
-    string getRace();
-    float getGold();
-    void setHP(int);
-    void setAtk(int);
-    void setDef(int);
-    void setGold(float);
-    bool isDead();
-    bool compass = false;
-    bool barrierSuite = false;
-    virtual void addGold(float n);
-    void changeHP(int n);
-    void changeAtk(int n);
-    void changeDef(int n);
-    void addTempBuff(string buff);
-    void clearBuff();
-    virtual string attack(shared_ptr<Enemy> &e) = 0;
-    string use(shared_ptr<Item> &i);
-    string beAttacked(Vampire *x);
-    string beAttacked(Werewolf *x);
-    string beAttacked(Troll *x);
-    string beAttacked(Goblin *x);
-    string beAttacked(Merchant *x);
-    string beAttacked(Dragon *x);
-    string beAttacked(Phoenix *x);
+
+    int hp() const { return hp_; }
+    int maxHp() const { return maxHp_; }
+    int atk() const;
+    int def() const;
+    int baseAtk() const { return baseAtk_; }
+    int baseDef() const { return baseDef_; }
+    float gold() const { return gold_; }
+    const std::string &race() const { return race_; }
+    bool isDead() const { return hp_ <= 0; }
+
+    bool hasCompass() const { return compass_; }
+    void setCompass(bool value) { compass_ = value; }
+    bool hasBarrierSuite() const { return barrierSuite_; }
+    void setBarrierSuite(bool value) { barrierSuite_ = value; }
+
+    void setHP(int value);
+    void setAtk(int value);
+    void setDef(int value);
+    void setGold(float value) { gold_ = value; }
+
+    void changeHP(int delta);
+    void applyAtkBuff(int delta) { atkBuff_ += delta; }
+    void applyDefBuff(int delta) { defBuff_ += delta; }
+    void clearBuffs();
+
+    virtual void addGold(float amount) { gold_ += amount; }
+    virtual bool invertsNegativePotions() const { return false; }
+
+    std::string attack(Enemy &enemy);
+    std::string takeDamage(int attackerAtk, char attackerSymbol);
+    std::string use(Item &item);
 };
+
+class Human : public Player {
+public:
+    Human();
+};
+
+class Dwarf : public Player {
+public:
+    Dwarf();
+    void addGold(float amount) override;
+};
+
+class Elves : public Player {
+public:
+    Elves();
+    bool invertsNegativePotions() const override { return true; }
+};
+
+class Orc : public Player {
+public:
+    Orc();
+    void addGold(float amount) override;
+};
+
+std::unique_ptr<Player> createPlayer(char raceCode);
+
+} // namespace cc3k
 
 #endif

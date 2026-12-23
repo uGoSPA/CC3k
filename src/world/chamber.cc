@@ -1,85 +1,81 @@
-#include "chamber.h"
+#include "world/chamber.h"
 
-#include <string>
+#include <queue>
 #include <stdexcept>
-#include <vector>
-#include <algorithm>
-#include <random>
-#include <chrono>
+#include "core/rng.h"
 
-using namespace std;
+namespace cc3k {
 
-Pos::Pos(int x, int y) : x(x), y(y) {}
-
-Pos Chamber::randomCell() {
-    unsigned seed = chrono::system_clock::now().time_since_epoch().count();
-    default_random_engine rng{seed};
-    shuffle(chamberCell.begin(), chamberCell.end(), rng);
-    int select = rand() % totalCells;
-    return chamberCell[select];
+ChamberMap::ChamberMap() {
+    cellChamber_.fill(-1);
 }
 
-void Chamber::attachChamber(Pos p) {
-    chamberCell.emplace_back(p);
-    // // Chamber 1
-    // for(int i = 3;i <= 28; i++){
-    //     for(int j = 3;j <= 6; j++){
-    //         Pos cell = Pos(i, j);
-    //         chamberCell.emplace_back(cell);
-    //     }
-    // }
-
-    // // Chamber 2
-    // for(int i = 38; i <= 49; i++){
-    //     for(int j = 10; j <= 12; j++){
-    //         Pos cell = Pos(i, j);
-    //         chamberCell.emplace_back(cell);
-    //     }
-    // }
-
-    // // Chamber 3
-    // for(int i = 4; i <= 24; i++){
-    //     for(int j = 15; j <= 21; j++){
-    //         Pos cell = Pos(i, j);
-    //         chamberCell.emplace_back(cell);
-    //     }
-    // }
-
-    // // Chamber 4
-    // for(int i = 65; i <= 75; i++){
-    //     for(int j = 16; j <= 21; j++){
-    //         Pos cell = Pos(i,j);
-    //         chamberCell.emplace_back(cell);
-    //     }
-    // }
-    // for(int i = 37; i <= 64; i++){
-    //     for(int j = 19; j <= 21; j++){
-    //         Pos cell = Pos(i,j);
-    //         chamberCell.emplace_back(cell);
-    //     }
-    // }
-
-    // // Chamber 5
-    // for(int i = 39; i <= 61; i++){
-    //     for(int j = 3; j<= 6; j++){
-    //         Pos cell = Pos(i,j);
-    //         chamberCell.emplace_back(cell);
-    //     }
-    // }
-    // for(int i = 61; i <= 75; i++){
-    //     for(int j = 7; j <= 12; j++){
-    //         Pos cell = Pos(i,j);
-    //         chamberCell.emplace_back(cell);
-    //     }
-    // }
-    // for(int i = 62; i <= 69; i++){
-    //     int j = 5;
-    //     Pos cell = Pos(i,j);
-    //     chamberCell.emplace_back(cell);
-    // }
-    // for(int i = 62; i <= 72; i++){
-    //     int j = 6;
-    //     Pos cell = Pos(i,j);
-    //     chamberCell.emplace_back(cell);
-    // }
+void ChamberMap::clear() {
+    chambers_.clear();
+    cellChamber_.fill(-1);
 }
+
+void ChamberMap::build(const std::array<Cell, kFloorSize> &cells) {
+    clear();
+
+    constexpr int dr[4] = {-1, 1, 0, 0};
+    constexpr int dc[4] = {0, 0, -1, 1};
+
+    std::queue<Pos> frontier;
+    for (int r = 0; r < kFloorHeight; ++r) {
+        for (int c = 0; c < kFloorWidth; ++c) {
+            const std::size_t idx = cellIndex(r, c);
+            if (!cells[idx].isChamberFloor() || cellChamber_[idx] != -1) {
+                continue;
+            }
+            const int chamberId = static_cast<int>(chambers_.size());
+            chambers_.emplace_back();
+            auto &bucket = chambers_.back();
+
+            cellChamber_[idx] = chamberId;
+            frontier.push(Pos{r, c});
+            while (!frontier.empty()) {
+                const Pos cur = frontier.front();
+                frontier.pop();
+                bucket.push_back(cur);
+
+                for (int d = 0; d < 4; ++d) {
+                    const int nr = cur.r + dr[d];
+                    const int nc = cur.c + dc[d];
+                    if (!inBounds(nr, nc)) continue;
+                    const std::size_t nidx = cellIndex(nr, nc);
+                    if (cells[nidx].isChamberFloor() && cellChamber_[nidx] == -1) {
+                        cellChamber_[nidx] = chamberId;
+                        frontier.push(Pos{nr, nc});
+                    }
+                }
+            }
+        }
+    }
+}
+
+int ChamberMap::chamberOf(Pos pos) const {
+    if (!inBounds(pos)) return -1;
+    return cellChamber_[cellIndex(pos)];
+}
+
+Pos ChamberMap::randomCellInChamber(std::size_t chamberIndex, Rng &rng) const {
+    if (chamberIndex >= chambers_.size() || chambers_[chamberIndex].empty()) {
+        throw std::out_of_range("Chamber index out of range");
+    }
+    const auto &bucket = chambers_[chamberIndex];
+    return bucket[rng.uniformIndex(bucket.size())];
+}
+
+Pos ChamberMap::randomCell(Rng &rng, std::size_t *outChamber) const {
+    if (chambers_.empty()) {
+        throw std::runtime_error("No chambers available on floor");
+    }
+    const std::size_t chamberIdx = rng.uniformIndex(chambers_.size());
+    if (outChamber != nullptr) {
+        *outChamber = chamberIdx;
+    }
+    return randomCellInChamber(chamberIdx, rng);
+}
+
+} // namespace cc3k

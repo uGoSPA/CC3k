@@ -1,53 +1,59 @@
-#ifndef _CELL_H_
-#define _CELL_H_
+#ifndef CC3K_WORLD_CELL_H_
+#define CC3K_WORLD_CELL_H_
 
-#include "enemy.h"
-#include "player.h"
-#include "item.h"
-#include <vector>
-#include <string>
 #include <memory>
-struct Pos;
+#include "actors/enemy.h"
+#include "actors/player.h"
+#include "core/types.h"
+#include "items/item.h"
 
-using namespace std;
-class Grid;
+namespace cc3k {
+
+enum class CellOccupant { Blocked, Empty, Player, Item, Enemy };
 
 class Cell {
-    int r;
-    int c;
-    int type; // NA: -1, free: 0, player: 1, item: 2, enemy: 3
-    Grid *g;
-    shared_ptr<Item> item = nullptr;
-    shared_ptr<Enemy> enemy = nullptr;
-    shared_ptr<Player> player = nullptr;
-    char display;
-    char origDisplay;
-    bool isStair = false;
-    vector<Cell *> neighbours;
+    Pos pos_{0, 0};
+    char baseTile_ = ' ';
+    bool isStair_ = false;
+    bool stairRevealed_ = false;
+    std::unique_ptr<Player> player_;
+    std::unique_ptr<Enemy> enemy_;
+    std::unique_ptr<Item> item_;
 
 public:
-    Cell(int r, int c, Grid *g, char cc);
-    void setItem(shared_ptr<Item> i);
-    void setEnemy(shared_ptr<Enemy> e);
-    void setPlayer(shared_ptr<Player> p);
-    shared_ptr<Item> &getItem();
-    shared_ptr<Enemy> &getEnemy();
-    shared_ptr<Player> &getPlayer();
-    void setStair();
-    int getType();
-    char getDisplay();
-    int getR();
-    int getC();
-    const vector<Cell *> &getNeighbours() const;
-    void attach(Cell *n);
-    void update();
-    void displayStair();
-    void clearCell();
-    bool checkStair();
-    bool move(int ar, int ac, string &action); // for player
-    Pos move(int ar, int ac);                  // for enemy
-    string attack(int ar, int ac);
-    string use(int ar, int ac);
+    Cell() = default;
+    Cell(Pos pos, char baseTile);
+
+    void reset(Pos pos, char baseTile);
+
+    Pos pos() const { return pos_; }
+    char baseTile() const { return baseTile_; }
+    bool isWalkableTile() const;
+    bool isChamberFloor() const { return baseTile_ == '.'; }
+    bool isFreeFloor() const;
+
+    CellOccupant occupant() const;
+    char displayChar() const;
+
+    bool isStair() const { return isStair_; }
+    bool isStairRevealed() const { return stairRevealed_; }
+    void setStair(bool revealed = false);
+    void revealStair();
+
+    Player *player() const { return player_.get(); }
+    Enemy *enemy() const { return enemy_.get(); }
+    Item *item() const { return item_.get(); }
+
+    void setPlayer(std::unique_ptr<Player> player);
+    std::unique_ptr<Player> takePlayer();
+
+    void setEnemy(std::unique_ptr<Enemy> enemy);
+    std::unique_ptr<Enemy> takeEnemy();
+
+    void setItem(std::unique_ptr<Item> item);
+    std::unique_ptr<Item> takeItem();
 };
+
+} // namespace cc3k
 
 #endif
